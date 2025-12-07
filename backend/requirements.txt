@@ -1,0 +1,18 @@
+# --- Web Framework ---
+Flask>=3.0.0
+Flask-Cors>=4.0.0
+
+# --- AI Core (Pinned to avoid weights_only error) ---
+torch==2.5.1
+torchvision==0.20.1
+
+# --- Computer Vision & Math (Pinned for compatibility) ---
+# NumPy must be <2.0 to work with current OpenCV/PyTorch
+numpy<2.0
+opencv-python<=4.10.0.84
+ultralytics>=8.1.0
+Pillow>=10.2.0
+
+# --- Utilities ---
+python-dotenv>=1.0.0
+requests>=2.31.0

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platelet Vision - AI Hematology</title>
+    
+    <!-- 1. Load Tailwind CSS (No installation needed) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#3B82F6' }
+                }
+            }
+        }
+    </script>
+    <!-- 2. Load Chart.js for the graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 min-h-screen flex flex-col">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm/50 backdrop-blur-md bg-white/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity" onclick="resetApp()">
+                    <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-blue-200 text-lg">PV</div>
+                    <span class="font-bold text-xl tracking-tight text-slate-900">Platelet Vision</span>
+                </div>
+                <div class="flex items-center gap-3 pl-6 border-l border-slate-100">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-sm font-bold text-slate-700">Dr. Fayek</div>
+                        <div class="text-xs text-slate-400 font-medium">Research Lead</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold border border-slate-200">DR</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- VIEW 1: HOME -->
+        <div id="view-home" class="max-w-4xl mx-auto pt-4 md:pt-12 animate-fade-in">
+            <header class="text-center mb-12 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-primary text-xs font-bold uppercase tracking-wide">
+                    v2.1 Research Prototype
+                </div>
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Automated Dengue <br class="hidden md:block" />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">Recovery Prediction</span>
+                </h1>
+                <p class="text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
+                    Upload microscopic blood smears to detect <strong>Giant Platelets</strong> (>12fL), a critical biomarker for bone marrow recovery.
+                </p>
+            </header>
+
+            <!-- Upload Area -->
+            <input type="file" id="fileInput" multiple style="display: none" accept="image/*">
+            <div onclick="document.getElementById('fileInput').click()" 
+                 class="w-full h-64 md:h-80 border-2 border-dashed border-slate-300 rounded-3xl bg-white flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-blue-50/30 transition-all group shadow-sm hover:shadow-xl relative overflow-hidden select-none">
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-50 text-primary rounded-2xl flex items-center justify-center mb-4 md:mb-6 group-hover:scale-110 transition-transform shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 md:w-10 md:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-bold text-slate-700 group-hover:text-primary transition-colors">Upload Batch Samples</h3>
+                    <p class="text-slate-400 mt-2 font-medium text-sm md:text-base">Select 5-10 FOV Images</p>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Status</div>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-800">Online</div>
+                    <div class="text-sm text-slate-500 mt-1">YOLOv8-Nano Ready</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Method</div>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-800">Hybrid</div>
+                    <div class="text-sm text-slate-500 mt-1">Deep Learning + Morphometrics</div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-2 h-2 rounded-full bg-orange-500"></div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cost</div>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-800">$0.00</div>
+                    <div class="text-sm text-slate-500 mt-1">Reagent-Free</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: LOADING -->
+        <div id="view-analyzing" class="hidden flex flex-col items-center justify-center h-[60vh] text-center space-y-8 animate-fade-in">
+            <div class="relative w-24 h-24 md:w-32 md:h-32">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#E2E8F0" stroke-width="8" />
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#3A8DFF" stroke-width="8" stroke-dasharray="283"
+                        id="progress-circle" stroke-dashoffset="283" stroke-linecap="round"
+                        class="transition-all duration-200 ease-out" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center text-xl font-bold text-primary">
+                    <span id="progress-text">0</span>%
+                </div>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Processing Batch...</h2>
+                <p class="text-slate-500 mt-2 text-sm md:text-base">Auto-Calibrating Scale & Measuring Volumes</p>
+            </div>
+        </div>
+
+        <!-- VIEW 3: RESULTS -->
+        <div id="view-results" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in pb-10">
+            
+            <!-- LEFT COLUMN -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <!-- Image Viewer -->
+                <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-xl relative border border-slate-700 aspect-video lg:min-h-[500px] group flex items-center justify-center">
+                    <img id="result-image" src="" class="w-full h-full object-contain bg-black" alt="Analyzed Sample">
+                    <div class="absolute top-4 left-4 bg-black/70 backdrop-blur px-3 py-1.5 rounded-full text-xs font-mono text-green-400 border border-green-900 shadow-lg flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span class="font-bold">BEST SAMPLE (GIANT DETECTED)</span>
+                    </div>
+                </div>
+                <!-- Chart -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold flex items-center gap-2 text-slate-700">
+                            <span class="text-primary">📈</span> Recovery Trajectory
+                        </h3>
+                        <div class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-1 rounded-md">Last 4 Days</div>
+                    </div>
+                    <div class="w-full h-64 relative">
+                        <canvas id="recoveryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                <!-- Main Diagnosis -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm text-center relative overflow-hidden">
+                    <div class="absolute inset-0 bg-slate-50 opacity-50" style="background-image: radial-gradient(#e2e8f0 1px, transparent 1px); background-size: 16px 16px;"></div>
+                    <div class="relative z-10">
+                        <div id="icon-container" class="inline-flex p-4 rounded-2xl mb-4 transition-colors duration-500 bg-white shadow-sm border border-slate-100">
+                            <!-- Icon injected by JS -->
+                        </div>
+                        <h2 id="diagnosis-text" class="text-2xl md:text-3xl font-bold text-slate-800">...</h2>
+                        <p class="text-slate-500 mt-2 font-medium text-sm">Based on Multi-Field Analysis</p>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-slate-400 text-xs font-bold uppercase tracking-wide">Est. Count</div>
+                        <div class="text-2xl md:text-3xl font-bold text-slate-800 mt-1 truncate">
+                            <span id="stat-total">0</span> <span class="text-sm text-slate-400 font-normal">k/µL</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1">Calculated Avg</div>
+                    </div>
+
+                    <div id="giant-stat-card" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-l-4">
+                        <div class="text-slate-400 text-xs font-bold uppercase tracking-wide">Giant Cells</div>
+                        <div class="text-2xl md:text-3xl font-bold text-slate-800 mt-1">
+                            <span id="stat-giant">0</span> <span class="text-sm text-slate-400 font-normal">%</span>
+                        </div>
+                        <div id="giant-badge" class="hidden text-xs text-green-600 font-bold mt-1">Biomarker Found</div>
+                    </div>
+                </div>
+
+                <!-- Score Card -->
+                <div class="bg-slate-800 rounded-2xl p-6 text-white shadow-lg">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="text-slate-400 text-xs uppercase font-bold tracking-wider">Recovery Index</div>
+                        <div class="text-xs bg-slate-700 px-2 py-0.5 rounded text-blue-300">Hybrid AI</div>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <span id="score-text" class="text-5xl md:text-6xl font-bold tracking-tight">0</span>
+                        <span class="text-lg text-slate-400 mb-2 font-medium">/ 10</span>
+                    </div>
+                    <div class="w-full bg-slate-700 h-2 rounded-full mt-4 overflow-hidden">
+                        <div id="score-bar" class="bg-gradient-to-r from-blue-500 to-green-400 h-full transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-auto flex flex-col gap-3">
+                    <button class="w-full py-4 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 shadow-lg">
+                        <span>Generate Report</span>
+                    </button>
+                    <button onclick="resetApp()" class="w-full py-4 rounded-xl bg-white text-slate-600 font-bold hover:bg-slate-50 transition-colors border border-slate-200">
+                        Scan Next Batch
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
